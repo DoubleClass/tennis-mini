@@ -1,0 +1,95 @@
+{
+ "clips": [
+  {
+   "id": "safin_fh",
+   "file": "safin_fh.mp4",
+   "track": "safin_fh.json",
+   "stroke": "forehand",
+   "player": "萨芬 Safin",
+   "title": "正手 · 背后",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "behind",
+   "source": "B站 @w001en（转载自 YouTube）",
+   "sourceUrl": "https://www.bilibili.com/video/BV1bb421n749"
+  },
+  {
+   "id": "sinner_fh",
+   "file": "sinner_fh.mp4",
+   "track": "sinner_fh.json",
+   "stroke": "forehand",
+   "player": "辛纳 Sinner",
+   "title": "正手 · 侧面",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "side",
+   "source": "B站 @w001en（转载自 YouTube）",
+   "sourceUrl": "https://www.bilibili.com/video/BV1aXvtBWE9f"
+  },
+  {
+   "id": "djokovic_bh",
+   "file": "djokovic_bh.mp4",
+   "track": "djokovic_bh.json",
+   "stroke": "backhand",
+   "player": "德约科维奇 Djokovic",
+   "title": "反手 · 正面",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "front",
+   "source": "B站 @w001en（转载自 YouTube）",
+   "sourceUrl": "https://www.bilibili.com/video/BV1J3nCz4EUg"
+  },
+  {
+   "id": "federer_bh",
+   "file": "federer_bh.mp4",
+   "track": "federer_bh.json",
+   "stroke": "backhand",
+   "player": "费德勒 Federer",
+   "title": "单反 · 背后",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "behind",
+   "source": "B站 @w001en（转载自 YouTube）",
+   "sourceUrl": "https://www.bilibili.com/video/BV1X7421d7t7"
+  },
+  {
+   "id": "rune_sv",
+   "file": "rune_sv.mp4",
+   "track": "rune_sv.json",
+   "stroke": "serve",
+   "player": "鲁内 Rune",
+   "title": "发球 · 侧后",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "side",
+   "source": "B站 @w001en",
+   "sourceUrl": "https://www.bilibili.com/video/BV1cAxTeLEv9"
+  },
+  {
+   "id": "safin_sv",
+   "file": "safin_sv.mp4",
+   "track": "safin_sv.json",
+   "stroke": "serve",
+   "player": "萨芬 Safin",
+   "title": "发球 · 背后",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "behind",
+   "source": "B站 @w001en（转载自 YouTube）",
+   "sourceUrl": "https://www.bilibili.com/video/BV1bb421n749"
+  },
+  {
+   "id": "djokovic_sv",
+   "file": "djokovic_sv.mp4",
+   "track": "djokovic_sv.json",
+   "stroke": "serve",
+   "player": "德约科维奇 Djokovic",
+   "title": "发球 · 侧面",
+   "hand": "R",
+   "slowmo": 3,
+   "angle": "side",
+   "source": "B站 @w001en（转载自 YouTube）",
+   "sourceUrl": "https://www.bilibili.com/video/BV1ctHqzLE44"
+  }
+ ]
+}

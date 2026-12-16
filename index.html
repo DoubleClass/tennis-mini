@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="网球对比">
+<title>网球对比</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <button id="backBtn" class="ghost" hidden>‹ 返回</button>
+  <b id="title">🎾 网球对比</b>
+  <span class="sp"></span>
+  <button id="pickBtn" class="primary">＋ 选视频</button>
+  <input type="file" id="file" accept="video/*,.mov,.qt,.mp4,.m4v" hidden>
+</header>
+
+<div id="progress" hidden>
+  <div id="progressText"></div>
+  <div class="bar"><i id="progressBar"></i></div>
+  <button id="cancelBtn" class="ghost small" hidden>取消</button>
+</div>
+
+<section id="home">
+  <div class="hero">
+    <h1>你的挥拍 vs 职业选手</h1>
+    <p>选一段打球视频 → 自动找出正手 / 反手 / 发球 → 和动作最像的职业选手同步慢放，再剪成一段视频。全部在本机完成，不上传。</p>
+    <button class="primary big" onclick="document.getElementById('file').click()">＋ 选一段打球视频</button>
+  </div>
+  <h2>我的视频 <small id="usage" class="muted"></small></h2>
+  <div id="recent"></div>
+</section>
+
+<section id="work" hidden>
+ <div class="left">
+  <div class="stage-wrap"><canvas id="stage"></canvas></div>
+  <div id="vids"></div>
+
+  <div class="bar2">
+    <input type="range" id="scrub" min="0" max="1000" value="0">
+    <span id="phase"></span>
+  </div>
+  <div class="transport">
+    <button id="prevBtn" class="ghost">⏮</button>
+    <button id="playBtn" class="primary round">▶</button>
+    <button id="nextBtn" class="ghost">⏭</button>
+    <div id="speed" class="seg">
+      <button data-r="1">1×</button><button data-r="0.5">½×</button><button data-r="0.25" class="on">¼×</button><button data-r="0.1">⅒×</button>
+    </div>
+  </div>
+
+  <div class="pro">
+    <span id="proName" class="muted small"></span>
+    <div id="alts"></div>
+  </div>
+ </div>
+ <div class="right">
+  <div class="panel">
+    <div class="row">
+      <div id="filters" class="seg">
+        <button data-f="" class="on">全部</button><button data-f="forehand">正手</button><button data-f="backhand">反手</button><button data-f="serve">发球</button>
+      </div>
+      <select id="handSel" title="持拍手"><option value="R">右手</option><option value="L">左手</option></select>
+    </div>
+    <div id="swings"></div>
+    <p class="muted small">点一拍开始对比 · 认错了长按（电脑右键）可改类型</p>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <b>剪辑</b><span id="clipCount" class="muted small"></span><span class="sp"></span>
+      <select id="clipSpeed" title="这一段的速度"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25" selected>¼×</option><option value="0.1">⅒×</option></select>
+      <button id="addClip" class="primary">＋ 加入剪辑</button>
+    </div>
+    <div id="clipList"></div>
+    <div class="row">
+      <button id="exportBtn" class="primary wide" disabled>导出对比视频</button>
+      <button id="clearClip" class="ghost small">清空</button>
+    </div>
+    <div id="exportOut"></div>
+  </div>
+ </div>
+</section>
+
+<div id="toast" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

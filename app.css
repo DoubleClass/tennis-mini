@@ -1,0 +1,83 @@
+:root { --bg: #0d1210; --bg2: #141c18; --panel: #1a241f; --line: #2a3832; --fg: #e8efe9; --dim: #8ea398; --acc: #c6f135; --user: #ff9b3d; --pro: #3ec8ff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overscroll-behavior: none; }
+button, select { font: inherit; color: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); padding: 8px 12px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+.primary { background: var(--acc); color: #0d1210; border-color: var(--acc); font-weight: 700; }
+.ghost { background: transparent; }
+.small { font-size: 12px; padding: 4px 8px; }
+.wide { flex: 1; }
+.big { font-size: 17px; padding: 14px 22px; }
+.round { width: 52px; height: 52px; border-radius: 50%; font-size: 20px; padding: 0; }
+.muted { color: var(--dim); }
+.warn { color: #ffb547; }
+.sp { flex: 1; }
+[hidden] { display: none !important; }
+
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg2); border-bottom: 1px solid var(--line); }
+header b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#progress { position: sticky; top: 56px; z-index: 5; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 14px; background: #1d2a17; border-bottom: 1px solid var(--line); font-size: 13px; }
+#progress .bar { grid-column: 1; height: 5px; background: #0006; border-radius: 3px; overflow: hidden; }
+#progress .bar i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .2s; }
+#progress button { grid-row: 1 / 3; grid-column: 2; }
+
+#home { padding: 22px 16px 40px; max-width: 900px; margin: 0 auto; }
+.hero { text-align: center; padding: 14px 4px 22px; }
+.hero h1 { font-size: 24px; margin: 0 0 8px; }
+.hero p { color: var(--dim); margin: 0 0 18px; }
+h2 { font-size: 16px; }
+#recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.rcard { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; }
+.rcard .thumb { aspect-ratio: 16/9; background: #000 center/cover; position: relative; }
+.rcard .thumb span { position: absolute; right: 6px; bottom: 6px; background: #000a; padding: 0 6px; border-radius: 5px; font-size: 12px; }
+.rcard .rb { padding: 8px 10px; }
+.rcard .rb b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcard .x { position: absolute; top: 6px; right: 6px; padding: 2px 8px; background: #000a; border: none; }
+
+#work { display: grid; gap: 10px; padding: 10px; max-width: 1200px; margin: 0 auto; }
+.stage-wrap { background: #000; border-radius: 12px; overflow: hidden; }
+#stage { display: block; width: 100%; aspect-ratio: 16/9; touch-action: manipulation; }
+#vids { position: fixed; left: 0; top: 0; width: 2px; height: 2px; overflow: hidden; opacity: 0.01; pointer-events: none; }
+#vids video { width: 2px; height: 2px; }
+.bar2 { display: flex; align-items: center; gap: 10px; }
+.bar2 input { flex: 1; accent-color: var(--acc); }
+#phase { min-width: 3em; color: var(--acc); font-weight: 700; }
+.transport { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: none; border-radius: 0; background: transparent; padding: 7px 11px; }
+.seg button.on { background: var(--acc); color: #0d1210; font-weight: 700; }
+.pro { display: flex; flex-direction: column; gap: 6px; }
+#alts { display: flex; gap: 6px; flex-wrap: wrap; }
+.alt { font-size: 13px; padding: 5px 10px; }
+.alt.on { border-color: var(--pro); color: var(--pro); }
+.panel { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#swings { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow: auto; }
+.sw { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 13px; position: relative; }
+.sw.on { border-color: var(--acc); background: #222f17; }
+.sw.unsure { opacity: .75; }
+.sw i { color: #ffb547; font-style: normal; font-weight: 700; }
+.pill { border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; }
+.pill.forehand { background: #2d3a12; color: var(--acc); }
+.pill.backhand { background: #12303a; color: var(--pro); }
+.pill.serve { background: #3a2a12; color: #ffb547; }
+#clipList { display: flex; flex-direction: column; gap: 6px; }
+.cl { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 13px; }
+.cl b { color: var(--acc); width: 1.4em; text-align: center; }
+.cl span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl select, .cl button { padding: 3px 8px; font-size: 13px; }
+#exportOut video { width: 100%; max-height: 360px; border-radius: 10px; background: #000; margin-bottom: 8px; }
+#toast { position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 20; background: #111d; border: 1px solid var(--acc); border-radius: 10px; padding: 9px 16px; max-width: 86vw; text-align: center; }
+
+.left, .right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* landscape / desktop: stage left, controls right */
+@media (min-width: 900px) and (orientation: landscape) {
+  #work { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; max-width: 1500px; }
+  #stage { max-height: calc(100vh - 230px); }
+  #swings { max-height: 34vh; }
+}
+/* portrait phone: stack the two players → taller stage */
+@media (orientation: portrait) {
+  #stage { aspect-ratio: 3/4; max-height: 62vh; }
+}
