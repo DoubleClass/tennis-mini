@@ -9,6 +9,7 @@ import { trackVideo } from './track.js';
 import * as PL from './player.js';
 import * as DB from './store.js';
 import { createRecorder } from './recorder.js';
+import { openVideo, seekTo, holder } from './vid.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -65,7 +66,13 @@ const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 async function openSaved(id) {
   const m = await DB.getMeta(id), blob = await DB.getVideo(id);
-  if (!m || !blob) return toast('这个视频不在了，请重新选');
+  if (!m) return toast('这个视频不在了，请重新选');
+  if (!blob) {
+    // analysis is kept even when the video copy isn't: re-pick the same file, no re-analysis needed
+    toast(`请再选一次「${m.name}」（分析结果还在，不用重新识别）`, 4000);
+    $('#file').click();
+    return;
+  }
   await openSession({ id, name: m.name, blob, meta: m });
 }
 
@@ -75,17 +82,32 @@ async function pickFile(file) {
   if (app.busy) return toast('正在处理上一个视频');
   app.busy = true;
   try {
-    progress(0.01, '读取视频…');
-    const id = await DB.fingerprint(file);
-    let m = await DB.getMeta(id);
-    if (!(await DB.getVideo(id))) {
-      progress(0.02, '保存到本机…');
-      try { await DB.putVideo(id, file); } catch (e) { toast('本机空间不足，视频不会被保存（这次仍可使用）', 5000); }
-    }
-    DB.persist();
+    progress(0.01, `读取视频…（${(file.size / 1048576).toFixed(0)} MB）`);
+    const id = await withTimeout(DB.fingerprint(file), 30000, '读取视频超时。若视频在 iCloud 里，请先在「照片」里下载到手机再选。');
+    const m = await DB.getMeta(id);
+    // Start right away. Copying the video into the phone's storage happens in the background AFTER
+    // the analysis: on iPhone, writing a few hundred MB into IndexedDB can stall for a long time
+    // (or never finish), and it must never block the comparison.
     await openSession({ id, name: file.name, blob: file, meta: m });
-  } catch (e) { console.error(e); toast('打开失败：' + e.message, 5000); renderHome(); }
+    saveVideoLater(id, file);
+  } catch (e) { console.error(e); toast('打开失败：' + e.message, 6000); renderHome(); }
   finally { app.busy = false; progress(null); }
+}
+const withTimeout = (p, ms, msg) => { let t; return Promise.race([p.finally(() => clearTimeout(t)), new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg)), ms); })]); };
+
+/** Keep a copy of the video so it reopens without picking it again. Best effort, never blocks. */
+async function saveVideoLater(id, file) {
+  try {
+    if (await DB.getVideo(id)) return;
+    const LIMIT = 600 * 1048576;
+    if (file.size > LIMIT) { toast(`视频较大（${(file.size / 1048576).toFixed(0)} MB），不会存副本；下次需要重新选一次`, 5000); return; }
+    DB.persist();
+    await withTimeout(DB.putVideo(id, file), 120000, 'save timeout');
+    const m = await DB.getMeta(id);
+    if (m) { m.hasVideo = true; await DB.putMeta(m); }
+  } catch (e) {
+    console.warn('video not stored', e);
+  }
 }
 
 async function openSession({ id, name, blob, meta }) {
@@ -102,7 +124,7 @@ async function openSession({ id, name, blob, meta }) {
     $('#cancelBtn').hidden = false;
     m.track = await trackVideo(url, {
       signal: ac.signal,
-      onP: (f, eta) => progress(f, `识别动作中 ${Math.round(f * 100)}%` + (eta > 3 ? ` · 约剩 ${eta > 90 ? Math.round(eta / 60) + ' 分钟' : Math.round(eta) + ' 秒'}` : '') + '（只做一次，请保持本页打开）'),
+      onP: (f, eta, stage) => progress(Math.max(0.02, f), stage || (`识别动作中 ${Math.round(f * 100)}%` + (eta > 3 ? ` · 约剩 ${eta > 90 ? Math.round(eta / 60) + ' 分钟' : Math.round(eta) + ' 秒'}` : '') + '（只做一次，请保持屏幕亮着）')),
     }).finally(() => { $('#cancelBtn').hidden = true; app.abort = null; });
     m.duration = m.track.duration;
     m.thumb = await thumbOf(url, m.track.duration * 0.3);
@@ -123,21 +145,18 @@ async function openSession({ id, name, blob, meta }) {
   else $('#swings').insertAdjacentHTML('afterbegin', '<p class="warn">没有识别到挥拍：请确认画面里人物完整、清晰。</p>');
 }
 
-function thumbOf(url, t) {
-  return new Promise((res) => {
-    const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
-    const done = (x) => { v.removeAttribute('src'); v.load(); res(x); };
-    v.addEventListener('loadeddata', () => { v.currentTime = Math.min(t, v.duration - 0.1); }, { once: true });
-    v.addEventListener('seeked', () => {
-      const c = document.createElement('canvas'); c.width = 240; c.height = 135;
-      const g = c.getContext('2d'), s = Math.max(240 / v.videoWidth, 135 / v.videoHeight);
-      g.drawImage(v, (240 - v.videoWidth * s) / 2, (135 - v.videoHeight * s) / 2, v.videoWidth * s, v.videoHeight * s);
-      done(c.toDataURL('image/jpeg', 0.7));
-    }, { once: true });
-    v.addEventListener('error', () => done(''), { once: true });
-    setTimeout(() => done(''), 8000);
-  });
+async function thumbOf(url, t) {
+  const v = document.createElement('video');
+  holder().append(v);
+  try {
+    await openVideo(v, url, { timeout: 8000 });
+    await seekTo(v, Math.min(t, Math.max(0, v.duration - 0.1)), 4000);
+    const c = document.createElement('canvas'); c.width = 240; c.height = 135;
+    const g = c.getContext('2d'), s = Math.max(240 / v.videoWidth, 135 / v.videoHeight);
+    g.drawImage(v, (240 - v.videoWidth * s) / 2, (135 - v.videoHeight * s) / 2, v.videoWidth * s, v.videoHeight * s);
+    return c.toDataURL('image/jpeg', 0.7);
+  } catch (e) { return ''; }
+  finally { v.removeAttribute('src'); v.load(); v.remove(); }
 }
 
 /* ---------------- swings ---------------- */

@@ -1,8 +1,8 @@
 /* Offline cache: after the first visit the app (incl. pose model and pro clips) works without network. */
-const V = 'tennis-mini-v1';
+const V = 'tennis-mini-v2';
 const CORE = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
-  'js/app.js', 'js/core.js', 'js/player.js', 'js/track.js', 'js/store.js', 'js/recorder.js',
+  'js/app.js', 'js/core.js', 'js/player.js', 'js/track.js', 'js/store.js', 'js/recorder.js', 'js/vid.js',
   'vendor/mediapipe/vision_bundle.mjs', 'vendor/mediapipe/pose_landmarker_full.task',
   'vendor/mediapipe/wasm/vision_wasm_internal.js', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm',
   'vendor/mediapipe/wasm/vision_wasm_nosimd_internal.js', 'vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm',

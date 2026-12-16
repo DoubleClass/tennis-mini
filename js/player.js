@@ -5,6 +5,7 @@
  *   pro video time = warp(my video time)        (phase-by-phase sync)
  */
 import { evalWarp, S } from './core.js';
+import { openVideo, seekTo, holder } from './vid.js';
 
 const COL = { user: '#ff9b3d', pro: '#3ec8ff' };
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -27,34 +28,18 @@ let cv = null;
 function videoFor(s) {
   if (!P[s].v) {
     const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    document.getElementById('vids').append(v); // iOS only decodes frames for videos that live in the document
+    holder().append(v); // iOS only decodes frames for videos that live in the document
     P[s].v = v;
   }
   return P[s].v;
 }
 function load(s, url) {
   const v = videoFor(s);
-  if (P[s].url === url && v.readyState >= 2) return Promise.resolve(v);
+  if (P[s].url === url && v.readyState >= 1) return Promise.resolve(v);
   P[s].url = url; P[s].crop = null;
-  return new Promise((res, rej) => {
-    const ok = () => { off(); res(v); }, bad = () => { off(); rej(new Error('视频读取失败')); };
-    const off = () => { v.removeEventListener('loadeddata', ok); v.removeEventListener('error', bad); };
-    v.addEventListener('loadeddata', ok); v.addEventListener('error', bad);
-    v.src = url; v.load();
-  });
+  return openVideo(v, url);
 }
-function seek(v, t) {
-  t = clamp(t, 0, Math.max(0, (v.duration || 0) - 0.001));
-  return new Promise((res) => {
-    if (Math.abs(v.currentTime - t) < 1e-4 && !v.seeking && v.readyState >= 2) return res();
-    const done = () => { clearTimeout(to); res(); };
-    const to = setTimeout(done, 3000);
-    v.addEventListener('seeked', done, { once: true });
-    v.currentTime = t;
-  });
-}
+const seek = (v, t) => seekTo(v, t, 3000);
 
 /* ---------------- pair ---------------- */
 export async function setPair(cfg) {

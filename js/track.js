@@ -5,11 +5,13 @@
  */
 import { PoseLandmarker, FilesetResolver } from '../vendor/mediapipe/vision_bundle.mjs';
 import { J } from './core.js';
+import { openVideo, seekTo, holder, withTimeout } from './vid.js';
 
 const BASE = new URL('../vendor/mediapipe/', import.meta.url).href;
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 let lmP = null;
 
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function landmarker() {
   lmP ??= (async () => {
     const fs = await FilesetResolver.forVisionTasks(BASE + 'wasm');
@@ -18,9 +20,13 @@ function landmarker() {
       runningMode: 'IMAGE', numPoses: 3,
       minPoseDetectionConfidence: 0.3, minPosePresenceConfidence: 0.3, minTrackingConfidence: 0.3,
     });
-    try { return await PoseLandmarker.createFromOptions(fs, opts('GPU')); }
+    // iPhone Safari's WebGL path can hang silently while creating the GPU graph → use the CPU there.
+    // Elsewhere try the GPU first, but never wait on it forever.
+    if (isIOS) return PoseLandmarker.createFromOptions(fs, opts('CPU'));
+    try { return await withTimeout(PoseLandmarker.createFromOptions(fs, opts('GPU')), 20000, 'gpu timeout'); }
     catch (e) { return PoseLandmarker.createFromOptions(fs, opts('CPU')); }
   })();
+  lmP.catch(() => { lmP = null; }); // a failed load can be retried
   return lmP;
 }
 
@@ -35,24 +41,24 @@ const pack = (lm, w) => ({
   w: J.map((j) => [r4(w[j].x), r4(w[j].y), r4(w[j].z)]),
 });
 
-function seek(v, t) {
-  return new Promise((res) => {
-    const done = () => { clearTimeout(to); res(); };
-    const to = setTimeout(done, 3000);
-    v.addEventListener('seeked', done, { once: true });
-    v.currentTime = t;
-  });
-}
+const seek = (v, t) => seekTo(v, t, 3000);
 
-/** Track `file` (Blob URL). onP(fraction, etaSec). Cancel with signal.aborted. */
+/** Track `file` (Blob URL). onP(fraction, etaSec, stageText). Cancel with signal.aborted. */
 export async function trackVideo(url, { step = 0.06, onP, signal } = {}) {
   const v = document.createElement('video');
-  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
-  await new Promise((res, rej) => {
-    v.addEventListener('loadeddata', res, { once: true });
-    v.addEventListener('error', () => rej(new Error('这个视频无法解码（换成 H.264 的 MP4/MOV 试试）')), { once: true });
-  });
-  const L = await landmarker();
+  holder().append(v); // iOS decodes frames only for videos attached to the page
+  onP?.(0, 0, '正在读取视频…');
+  try {
+    await openVideo(v, url);
+    onP?.(0, 0, '正在加载识别模型（第一次约需十几秒）…');
+    const L = await withTimeout(landmarker(), 90000, '识别模型加载超时，请检查网络后重试（加载一次之后就不需要网络了）');
+    return await run(v, L, { step, onP, signal });
+  } finally {
+    v.removeAttribute('src'); v.load(); v.remove();
+  }
+}
+
+async function run(v, L, { step, onP, signal }) {
   // downscale big frames (4K/1080p phone video) → faster and lighter on memory
   const W = v.videoWidth, H = v.videoHeight, k = Math.min(1, 720 / Math.max(W, H));
   const cv = document.createElement('canvas');
